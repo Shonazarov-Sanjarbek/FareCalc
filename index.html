@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FareCalc — Aviakassa hisob-kitob tizimi</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" aria-label="FareCalc bosh sahifa">
+        <span class="brand-icon">✈</span>
+        <span><strong>FareCalc</strong><small>Aviakassalar uchun hisob-kitob yordamchisi</small></span>
+      </a>
+      <span class="version">DEMO VERSIYA · 1.0</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-heading">
+      <div>
+        <h1>Bilet narxini hisoblash</h1>
+        <p>Qiymatlarni kiriting — dastur yakuniy narx va taxminiy foydani avtomatik hisoblaydi.</p>
+      </div>
+      <span class="live-indicator"><i></i> Hisoblash faol</span>
+    </section>
+
+    <section class="workspace">
+      <article class="card form-card">
+        <div class="card-heading">
+          <div>
+            <h2>Hisob-kitob ma'lumotlari</h2>
+            <p>Mijoz va bilet qiymatlarini kiriting</p>
+          </div>
+          <span class="step-number">01</span>
+        </div>
+
+        <form id="fareForm">
+          <div class="field full">
+            <label for="customer">Mijoz ismi <span class="optional">(ixtiyoriy)</span></label>
+            <input id="customer" type="text" placeholder="Masalan: Ali Valiyev" maxlength="80">
+          </div>
+
+          <div class="field">
+            <label for="currency">Valyuta</label>
+            <select id="currency">
+              <option value="UZS">UZS — so'm</option>
+              <option value="USD">USD — dollar</option>
+              <option value="EUR">EUR — yevro</option>
+              <option value="RUB">RUB — rubl</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="route">Yo'nalish <span class="optional">(ixtiyoriy)</span></label>
+            <input id="route" type="text" placeholder="TAS – IST" maxlength="40">
+          </div>
+
+          <div class="field">
+            <label for="fare">Bilet tarifi</label>
+            <input id="fare" type="number" min="0" step="any" value="3000000" required>
+          </div>
+          <div class="field">
+            <label for="tax">Aeroport soliqlari</label>
+            <input id="tax" type="number" min="0" step="any" value="1500000" required>
+          </div>
+          <div class="field">
+            <label for="service">Xizmat haqi</label>
+            <input id="service" type="number" min="0" step="any" value="50000">
+          </div>
+          <div class="field">
+            <label for="markup">Agentlik ustamasi</label>
+            <input id="markup" type="number" min="0" step="any" value="100000">
+          </div>
+          <div class="field">
+            <label for="discount">Chegirma</label>
+            <input id="discount" type="number" min="0" step="any" value="20000">
+          </div>
+          <div class="field">
+            <label for="cost">Agentlikning haqiqiy xarajati</label>
+            <input id="cost" type="number" min="0" step="any" value="4500000">
+            <small>Agentlik bilet uchun real to'laydigan jami summa.</small>
+          </div>
+          <div class="field full">
+            <label for="commission">Agentlik oladigan komissiya</label>
+            <input id="commission" type="number" min="0" step="any" value="0">
+            <small>Komissiya xarajatdan alohida olinadigan bo'lsa kiriting. Xarajat ichida hisoblangan bo'lsa, 0 qoldiring.</small>
+          </div>
+          <div class="field full">
+            <label for="note">Izoh <span class="optional">(ixtiyoriy)</span></label>
+            <textarea id="note" rows="2" placeholder="Qo'shimcha ma'lumot..."></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit" id="saveBtn">✓ Hisobni saqlash</button>
+            <button class="btn btn-light" type="button" id="pdfBtn">▤ PDF / Chop etish</button>
+            <button class="btn btn-ghost" type="button" id="resetBtn">Tozalash</button>
+          </div>
+        </form>
+        <div class="form-footnote">
+          Eslatma: haqiqiy xarajat va komissiya agentlikning real shartlariga qarab kiritiladi.
+          Demo hech qanday GDS yoki aviakompaniyaga ulanmagan.
+        </div>
+      </article>
+
+      <aside class="card result-card">
+        <div class="card-heading">
+          <div>
+            <h2>Hisob-kitob natijasi</h2>
+            <p>Qiymatlar avtomatik yangilanadi</p>
+          </div>
+          <span class="step-number">02</span>
+        </div>
+
+        <div class="price-highlight">
+          <span class="eyebrow">MIJOZ TO'Laydigan YAKUNIY NARX</span>
+          <strong id="totalResult">4 630 000 so'm</strong>
+          <div class="price-breakdown">
+            <div><span>Tarif + soliqlar</span><b id="fareTaxResult">4 500 000 so'm</b></div>
+            <div><span>Xizmat haqi + ustama</span><b id="feesResult">150 000 so'm</b></div>
+            <div><span>Chegirma</span><b id="discountResult">−20 000 so'm</b></div>
+          </div>
+        </div>
+
+        <div class="profit-box">
+          <div class="profit-top"><span>Agentlikning taxminiy foydasi</span><span class="profit-icon">↗</span></div>
+          <strong id="profitResult">130 000 so'm</strong>
+          <small id="profitCaption">Yakuniy narx − xarajat + komissiya</small>
+        </div>
+
+        <div class="mini-summary">
+          <div><span>Agentlik xarajati</span><b id="costResult">4 500 000 so'm</b></div>
+          <div><span>Olinadigan komissiya</span><b id="commissionResult">0 so'm</b></div>
+        </div>
+
+        <div class="formula-note">
+          <b>Hisoblash formulasi</b>
+          <p>Yakuniy narx = tarif + soliqlar + xizmat haqi + ustama − chegirma.</p>
+          <p>Taxminiy foyda = yakuniy narx − haqiqiy xarajat + alohida komissiya.</p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="card history-card">
+      <div class="history-heading">
+        <div>
+          <h2>Saqlangan hisob-kitoblar</h2>
+          <p>Oldingi hisoblarni ko'rish, qidirish va boshqarish</p>
+        </div>
+        <div class="history-tools">
+          <input id="searchInput" type="search" placeholder="Mijoz yoki yo'nalish...">
+          <button class="btn btn-danger-light" id="clearHistoryBtn" type="button">Tarixni tozalash</button>
+        </div>
+      </div>
+      <div id="historyList" class="history-list">
+        <div class="empty-state">Hozircha saqlangan hisob yo'q. Birinchi hisobingizni saqlang.</div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>FareCalc demo — o'quv prototipi.</span>
+      <span>Hisob-kitoblarni real savdoda ishlatishdan oldin tekshiring.</span>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>
